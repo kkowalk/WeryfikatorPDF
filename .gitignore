@@ -2,3 +2,8 @@
 *.syso
 weryfikacja-podpisow-*/
 *.pdf
+
+# lokalna konfiguracja środowiska
+.env
+.env.*
+!.env.example
