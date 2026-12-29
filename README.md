@@ -45,6 +45,17 @@ weryfikator-podpisow.exe [-pytaj] [-y] [-offline] [-o katalog_raportu] plik.pdf 
 
 Gotowy plik `.exe` pobierzesz z [Releases](../../releases). Sprawdź [Code signing policy](#code-signing-policy).
 
+### Sprawdzenie wersji
+
+Program nie aktualizuje się sam. Przed weryfikacją porównaj swoją wersję z najnowszą w [Releases](../../releases/latest).
+Wersja jest widoczna:
+- na pasku tytułu okna programu,
+- w pierwszym wierszu pomocy: `weryfikator-podpisow.exe -h`,
+- w każdym raporcie (pole „Raport wygenerowano”), więc z raportu da się ustalić, którą wersją go sporządzono,
+- we właściwościach pliku: Właściwości → Szczegóły → Wersja produktu.
+
+Wersja `dev` oznacza plik zbudowany lokalnie bez `-X main.version=...`, a nie wydanie z Releases.
+
 Domyślnie program przyjmuje dla każdego podpisu najsilniejszą wykrytą datę i pokazuje w konsoli wszystkie
 daty znalezione w podpisie. Z opcją `-pytaj` czeka na decyzję: Enter przyjmuje proponowaną datę, można też
 wpisać inną (`RRRR-MM-DD GG:MM[:SS]`, czas lokalny), np. gdy użytkownik wie, kiedy plik podpisano.
@@ -108,6 +119,31 @@ Wymaga Go ≥ 1.27.5.
 go test ./...
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -X main.version=0.1.0" -o weryfikator-podpisow.exe .
 ```
+
+Kod budowany jest z `GOOS=windows`, ale logika weryfikacji i testy działają też na Linuksie
+(`gui_other.go` to zaślepka okna programu dla innych systemów). Okno Win32 można sprawdzić tylko na Windows.
+
+### Kontrole przed commitem
+
+Po sklonowaniu włącz hook [gitleaks](https://github.com/gitleaks/gitleaks), który blokuje commit z sekretami:
+
+```
+pre-commit install
+```
+
+Przed commitem zmian w kodzie:
+
+```
+gofmt -l .
+go vet ./... && GOOS=windows go vet ./...
+go test ./...
+staticcheck ./... && GOOS=windows staticcheck ./...
+govulncheck ./... && GOOS=windows govulncheck ./...
+```
+
+`staticcheck` i `govulncheck` instaluje się poleceniami `go install honnef.co/go/tools/cmd/staticcheck@latest`
+i `go install golang.org/x/vuln/cmd/govulncheck@latest`. `govulncheck` sprawdza także bibliotekę standardową
+w wersji Go z `PATH` (`go version`). Wersję Go dla wydań wyznacza dyrektywa `go` w `go.mod`.
 
 ### Wydanie (workflow release)
 
