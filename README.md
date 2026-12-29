@@ -102,7 +102,7 @@ Ocena na dzień podpisu S:
 
 ## Budowanie
 
-Wymaga Go ≥ 1.27.
+Wymaga Go ≥ 1.27.5.
 
 ```
 go test ./...
